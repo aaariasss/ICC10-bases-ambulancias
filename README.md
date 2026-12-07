@@ -58,7 +58,7 @@ El código está hecho para **Google Colab con GPU**, porque la función objetiv
 
 1. **Abrir el notebook en Colab.** En Colab: *Archivo → Subir notebook* y elegir `notebooks/ICC390_bases_ambulancias.ipynb`.
 2. **Activar la GPU.** *Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4*.
-3. **Preparar la carpeta en Google Drive.** Crear `MyDrive/CE_Proyecto_Final/datos/` y subir ahí los archivos del INEGI (ver [`datos/LEEME.md`](datos/LEEME.md)).
+3. **Preparar la carpeta en Google Drive.** Crear `MyDrive/CE_Proyecto_Final/datos/` y subir ahí los archivos del INEGI (ver [`datos/README.md`](datos/README.md)).
 4. **Ejecutar todo.** *Entorno de ejecución → Ejecutar todo*. La primera celda instala `osmnx` y pide permiso para montar Google Drive.
 5. **Esperar.** La primera vez se baja la red de calles y se calcula la matriz de tiempos (unos minutos). Después se carga desde Drive en segundos. El experimento de 30 corridas tarda del orden de 10 a 20 minutos en una T4 e imprime su avance.
 
