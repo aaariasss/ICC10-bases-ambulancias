@@ -1,0 +1,10 @@
+# Pensado para Google Colab con GPU: numpy, pandas, scipy, matplotlib, geopandas, folium y cupy ya vienen instalados.
+# El notebook instala osmnx en su primera celda.
+numpy
+pandas
+scipy>=1.9          # scipy.optimize.milp (HiGHS)
+matplotlib
+geopandas
+osmnx
+folium
+cupy-cuda12x        # opcional: sin GPU, la función objetivo corre en CPU con numpy
