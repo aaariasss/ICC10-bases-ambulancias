@@ -47,9 +47,9 @@ ICC390-bases-ambulancias/
 │   ├── ICC390_bases_ambulancias.ipynb   ← caso principal: Mexicali
 │   └── ICC390_CDMX.ipynb                ← segundo caso: Ciudad de México
 ├── datos/
-│   └── LEEME.md                         ← qué archivos del INEGI hay que descargar
+│   └── README.md                         ← qué archivos del INEGI hay que descargar
 └── resultados/
-    └── LEEME.md                         ← qué guarda el notebook al correr
+    └── README.md                         ← qué guarda el notebook al correr
 ```
 
 ## Cómo ejecutarlo
