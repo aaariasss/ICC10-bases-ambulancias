@@ -40,35 +40,66 @@ Con q = 0, el modelo es la p-mediana clásica.
 ## Estructura del repositorio
 
 ```
-ICC390-bases-ambulancias/
+ICC10-bases-ambulancias/
 ├── README.md
 ├── requirements.txt
-├── notebooks/
-│   ├── ICC390_bases_ambulancias.ipynb   ← caso principal: Mexicali
-│   └── ICC390_CDMX.ipynb                ← segundo caso: Ciudad de México
-├── datos/
-│   └── README.md                         ← qué archivos del INEGI hay que descargar
-└── resultados/
-    └── README.md                         ← qué guarda el notebook al correr
+├── notebooks/                               ← el código
+│   ├── ICC390_bases_ambulancias.ipynb       ← caso principal: Mexicali
+│   └── ICC390_CDMX.ipynb                    ← segundo caso: Ciudad de México
+├── datos/                                   ← los datos que usa el código (ver datos/README.md)
+│   ├── README.md
+│   ├── mexicali/
+│   │   ├── RESAGEBURB_02CSV20.csv           ← población por AGEB (INEGI, Censo 2020)
+│   │   ├── 02a.shp .shx .dbf .prj .cpg      ← AGEB urbanas (INEGI, Marco Geoestadístico 2020)
+│   │   ├── instancia_mexicali_ageb.npz      ← matriz de tiempos ya calculada
+│   │   └── pmed1.txt … pmed9.txt            ← instancias de validación (OR-Library)
+│   └── cdmx/
+│       ├── RESAGEBURB_09CSV20.csv
+│       ├── 09a.shp .shx .dbf .prj .cpg
+│       └── instancia_cdmx_ageb_n2500.npz
+└── resultados/                              ← lo que guarda el notebook al correr (ver resultados/README.md)
+    └── README.md
 ```
+
+## Datos
+
+Todos los datos que usa el código están en el repositorio, en `datos/`. No hay que descargar nada a mano: el notebook los toma de ahí.
+
+| Dato | Para qué se usa | Fuente |
+|---|---|---|
+| Población por AGEB (`RESAGEBURB_02CSV20.csv`, `RESAGEBURB_09CSV20.csv`) | El peso wᵢ de cada zona | INEGI, Censo de Población y Vivienda 2020, *Principales resultados por AGEB y manzana urbana* |
+| AGEB urbanas (`02a.shp`, `09a.shp` y sus archivos complementarios) | La ubicación de cada zona (su centroide) y el contorno de la ciudad | INEGI, Marco Geoestadístico 2020 |
+| Matriz de tiempos (`instancia_mexicali_ageb.npz`, `instancia_cdmx_ageb_n2500.npz`) | Los minutos por calles de cada sitio candidato a cada zona | Calculada por el notebook con la red de calles de OpenStreetMap |
+| Instancias `pmed1` … `pmed9` | Validación contra óptimos publicados | OR-Library (Beasley, 1990) |
+
+**Por qué está guardada la matriz de tiempos:** calcularla requiere bajar la red de calles de OpenStreetMap, que tarda (sobre todo en la CDMX) y cambia con el tiempo. Con la matriz guardada, el notebook usa exactamente los mismos datos con los que obtuvimos nuestros resultados. Si se quita el archivo `.npz`, el notebook la vuelve a calcular.
+
+| | Mexicali | CDMX |
+|---|---|---|
+| Zonas (AGEB urbanas) | 421 | 2 414 |
+| Población | 854 186 | toda la población urbana de las 16 alcaldías |
+| Sitios candidatos | 500 | 2 500 |
+
+El detalle de cada archivo está en [`datos/README.md`](datos/README.md).
 
 ## Cómo ejecutarlo
 
 El código está hecho para **Google Colab con GPU**, porque la función objetivo corre en CUDA. Si no hay GPU, corre igual en CPU (numpy), solo que más lento.
 
-1. **Abrir el notebook en Colab.** En Colab: *Archivo → Subir notebook* y elegir `notebooks/ICC390_bases_ambulancias.ipynb`.
+1. **Abrir el notebook en Colab.** En Colab: *Archivo → Abrir notebook → GitHub*, pegar `https://github.com/aaariasss/ICC10-bases-ambulancias` y elegir `notebooks/ICC390_bases_ambulancias.ipynb`.
 2. **Activar la GPU.** *Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4*.
-3. **Preparar la carpeta en Google Drive.** Crear `MyDrive/CE_Proyecto_Final/datos/` y subir ahí los archivos del INEGI (ver [`datos/README.md`](datos/README.md)).
-4. **Ejecutar todo.** *Entorno de ejecución → Ejecutar todo*. La primera celda instala `osmnx` y pide permiso para montar Google Drive.
-5. **Esperar.** La primera vez se baja la red de calles y se calcula la matriz de tiempos (unos minutos). Después se carga desde Drive en segundos. El experimento de 30 corridas tarda del orden de 10 a 20 minutos en una T4 e imprime su avance.
+3. **Ejecutar todo.** *Entorno de ejecución → Ejecutar todo*. Al inicio, el notebook clona este repositorio dentro de Colab y toma los datos de `datos/mexicali/`.
+4. **Esperar.** El experimento de 30 corridas tarda del orden de 10 a 20 minutos en una T4 e imprime cada generación del genético.
 
-**Sin datos del INEGI:** si los archivos no están, el notebook genera una **instancia sintética** del mismo tamaño (800 zonas, 500 sitios) y corre todo igual. Sirve para probar el código, pero los números no son los de Mexicali.
+**Opciones (sección 0 del notebook):**
+- `MODO_RAPIDO = True`: ensayo rápido, con 5 corridas y p = 5, 20 y 40.
+- `REUSAR_RESULTADOS = True`: carga las corridas guardadas en `resultados/` en lugar de volver a correrlas. Por defecto está en `False`, así que el experimento corre completo.
 
-**Ensayo rápido:** en la sección 0, poner `MODO_RAPIDO = True` para correr 5 corridas con p = 5, 20 y 40.
+**Resultados:** se guardan en `resultados/mexicali/` dentro de la copia del repositorio en Colab (panel de archivos, a la izquierda). Desde ahí se pueden descargar.
 
-**Retomar:** los resultados del experimento se guardan en `CE_Proyecto_Final/resultados/`. Si la sesión se corta, al volver a correr se retoma donde se quedó. Para repetir el experimento desde cero, hay que borrar o renombrar esa carpeta.
+**Caso CDMX:** `notebooks/ICC390_CDMX.ipynb` se usa igual y toma los datos de `datos/cdmx/`. Su experimento tarda bastante más, porque la ciudad es mucho más grande.
 
-**Caso CDMX:** `notebooks/ICC390_CDMX.ipynb` se usa igual, con los archivos de la Ciudad de México en `CE_Proyecto_Final/datos_cdmx/`. La primera vez tarda bastante más, porque la red de calles es varias veces más grande.
+**En una computadora sin Colab:** clonar el repositorio, instalar `requirements.txt` y abrir el notebook desde la carpeta `notebooks/`. Toma los datos de `../datos/`.
 
 ## Qué imprime el algoritmo genético
 

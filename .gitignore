@@ -1,12 +1,2 @@
-# Datos pesados del INEGI y cachés (se descargan o se generan; ver datos/LEEME.md)
-datos/*.csv
-datos/*.shp
-datos/*.shx
-datos/*.dbf
-datos/*.prj
-datos/*.cpg
-datos/*.npz
-resultados/*.csv
-resultados/*.npz
 .ipynb_checkpoints/
 __pycache__/
